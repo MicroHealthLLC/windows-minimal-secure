@@ -1,0 +1,83 @@
+# Release workflow: main is the release line.
+#
+# Every push to main re-runs CI; if it passes, the guide is published as a
+# GitHub Release (tag v<VERSION>) with its SHA-256 checksums.
+# A VERSION that is already released is skipped, never overwritten.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: publish release
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: read and verify version
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(tr -d '[:space:]' < VERSION)
+          script_version=$(sed -n "s/^\$ScriptVersion = '\(.*\)'$/\1/p" harden-and-audit.ps1)
+          if [[ "$version" != "$script_version" ]]; then
+            echo "::error::VERSION ($version) != \$ScriptVersion in harden-and-audit.ps1 ($script_version)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::v$version is already released; bump VERSION to publish a new release"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: build release assets
+        if: steps.version.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp harden-and-audit.ps1 checks.json local.json dist/
+          (cd dist && sha256sum harden-and-audit.ps1 checks.json local.json > SHA256SUMS)
+          {
+            echo "## windows-minimal-secure (harden-and-audit.ps1) v${VERSION}"
+            echo
+            echo "CIS-aligned hardening guide for Windows 11 (build 22000+) and Windows Server 2025 (build 26100+) member servers. Edition is detected automatically; domain controllers and older releases are refused before anything changes."
+            echo
+            echo "Verify files against \`SHA256SUMS\` before running."
+          } > dist/RELEASE_NOTES.md
+
+      - name: create GitHub release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          v=v${VERSION}
+          gh release create "$v" \
+            --target "$GITHUB_SHA" \
+            --title "windows-minimal-secure $v" \
+            --notes-file dist/RELEASE_NOTES.md \
+            dist/harden-and-audit.ps1 dist/checks.json dist/local.json dist/SHA256SUMS

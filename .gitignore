@@ -1,0 +1,5 @@
+artifacts/
+reports/
+dist/
+*.log
+.DS_Store
