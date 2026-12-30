@@ -63,7 +63,7 @@ jobs:
           {
             echo "## windows-minimal-secure (harden-and-audit.ps1) v${VERSION}"
             echo
-            echo "CIS-aligned hardening guide for Windows 11 (build 22000+) and Windows Server 2025 (build 26100+) member servers. Edition is detected automatically; domain controllers and older releases are refused before anything changes."
+            echo "CIS-aligned hardening guide for Windows 11 (build 22000+) and Windows Server 2019 (build 17763), 2022 (build 20348) and 2025 (build 26100) member servers. Edition is detected automatically; domain controllers and older releases are refused before anything changes."
             echo
             echo "Verify files against \`SHA256SUMS\` before running."
           } > dist/RELEASE_NOTES.md

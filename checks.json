@@ -1,15 +1,15 @@
 {
  "id": "windows",
  "title": "Tueri Core Windows security guide",
- "version": "1.0.0",
+ "version": "1.1.0",
  "about": "Tueri Core's CIS-aligned check set for Windows. Each check names the CIS benchmark section it follows; the set is not the CIS benchmark itself and is not certified by CIS. The Windows security guide (harden-and-audit.ps1) applies what this file sets, and the agent's benchmark (agent-openscap on Windows, engine cis) checks it. The two copies are kept byte for byte equal by a test.",
  "follows": {
   "workstation": "CIS Microsoft Windows 11 Enterprise Benchmark, Level 1",
-  "server": "CIS Microsoft Windows Server 2025 Benchmark, Level 1 (Member Server)"
+  "server": "CIS Microsoft Windows Server 2019 / 2022 / 2025 Benchmark, Level 1 (Member Server)"
  },
  "supported": {
   "workstation_min_build": 22000,
-  "server_min_build": 26100,
+  "server_min_build": 17763,
   "domain_controller": false
  },
  "checks": [

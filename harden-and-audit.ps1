@@ -21,8 +21,9 @@ What this script never does (and the agent holds it to):
     never touches Remote Desktop's on/off switch or the firewall rules that
     let an administrator in.
 
-Supported: Windows 11 (build 22000+) and Windows Server 2025 (build 26100+)
-member servers. Anything else is refused before anything changes (exit 2).
+Supported: Windows 11 (build 22000+) and Windows Server 2019 / 2022 / 2025
+(build 17763+) member servers. Anything else is refused before anything
+changes (exit 2).
 Exit 0 = the guide ran (each check's own outcome is in the output; the score
 is read from the benchmark afterwards); 1 = it could not run.
 #>
@@ -31,7 +32,7 @@ param()
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3.0
-$ScriptVersion = '1.0.0'
+$ScriptVersion = '1.1.0'
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $policy = Get-Content -Raw -LiteralPath (Join-Path $here 'checks.json') | ConvertFrom-Json
@@ -76,7 +77,7 @@ if ($role -eq 'workstation' -and $build -lt $minWorkstation) {
     exit 2
 }
 if ($role -eq 'server' -and $build -lt $minServer) {
-    Write-Output "refused: build $build is older than Windows Server 2025 (build $minServer)."
+    Write-Output "refused: build $build is older than Windows Server 2019 (build $minServer)."
     exit 2
 }
 Write-Output "Tueri Core Windows security guide $($policy.version) on $($cv.ProductName) build $build ($role)."
